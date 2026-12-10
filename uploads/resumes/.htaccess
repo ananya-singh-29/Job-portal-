@@ -1,0 +1,4 @@
+# Resume files: never serve directly - only via resume.php
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>

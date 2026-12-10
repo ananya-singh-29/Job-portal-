@@ -1,0 +1,12 @@
+# ---- Credentials: NEVER commit (per project rule) ----
+config/db.php
+
+# ---- Uploaded files: user data / junk ----
+uploads/resumes/*.pdf
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+
+# ---- Logs ----
+*.log

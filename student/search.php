@@ -66,6 +66,14 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $listings = $stmt->fetchAll();
 
+// ---- Which listings has THIS student bookmarked? ----
+$savedIds = [];
+if (is_logged_in() && current_user()['role'] === 'student') {
+    $stmt = $pdo->prepare('SELECT job_id FROM saved_jobs WHERE student_id = :uid');
+    $stmt->execute([':uid' => (int) current_user()['id']]);
+    $savedIds = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
 // ---- Filter dropdowns ----
 $categories = $pdo->query('SELECT name, slug FROM categories ORDER BY name')->fetchAll();
 $locations  = $pdo->query(
@@ -111,7 +119,7 @@ require __DIR__ . '/../includes/header.php';
             <?php endforeach; ?>
         </select>
         <select name="type" aria-label="Type">
-            <option value="">Job or Internship</option>
+            <option value="">All types</option>
             <option value="job"        <?= $type === 'job'        ? 'selected' : '' ?>>Jobs</option>
             <option value="internship" <?= $type === 'internship' ? 'selected' : '' ?>>Internships</option>
         </select>
@@ -138,6 +146,9 @@ require __DIR__ . '/../includes/header.php';
                             <?= $job['type'] === 'internship' ? 'Internship' : 'Job' ?>
                         </span>
                         <span class="badge badge-open">Open</span>
+                        <?php if (in_array((int) $job['id'], $savedIds, true)): ?>
+                            <span class="badge badge-saved">&#128278; Saved</span>
+                        <?php endif; ?>
                     </div>
                     <h3><a href="<?= e(url('view_job.php')) ?>?id=<?= (int) $job['id'] ?>"><?= e($job['title']) ?></a></h3>
                     <div class="job-meta">
@@ -148,8 +159,18 @@ require __DIR__ . '/../includes/header.php';
                     <?php if ($job['salary']): ?>
                         <div class="salary"><?= e($job['salary']) ?></div>
                     <?php endif; ?>
+                    <?php
+                        // Same "days left" label as the home page cards
+                        $daysLeft = (int) ((strtotime($job['deadline']) - strtotime('today')) / 86400);
+                        $daysClass = $daysLeft <= 2 ? 'urgent' : ($daysLeft <= 5 ? 'soon' : '');
+                        $daysText  = $daysLeft === 0 ? 'Last day'
+                                   : ($daysLeft === 1 ? '1 day left' : $daysLeft . ' days left');
+                    ?>
                     <div class="card-footer">
-                        <span>Apply by <?= e(date('d M Y', strtotime($job['deadline']))) ?></span>
+                        <span class="deadline">
+                            Apply by <?= e(date('d M Y', strtotime($job['deadline']))) ?>
+                            <span class="days-left <?= e($daysClass) ?>"><?= e($daysText) ?></span>
+                        </span>
                         <a class="btn btn-sm btn-outline" href="<?= e(url('view_job.php')) ?>?id=<?= (int) $job['id'] ?>">View &amp; Apply</a>
                     </div>
                 </article>

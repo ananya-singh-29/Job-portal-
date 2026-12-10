@@ -120,7 +120,25 @@ require __DIR__ . '/../includes/header.php';
                             <td><span class="badge <?= $app['type'] === 'internship' ? 'badge-internship' : 'badge-job' ?>">
                                 <?= $app['type'] === 'internship' ? 'Internship' : 'Job' ?></span></td>
                             <td><?= e(date('d M Y', strtotime($app['applied_at']))) ?></td>
-                            <td><span class="badge badge-<?= e($app['status']) ?>"><?= e(ucfirst($app['status'])) ?></span></td>
+                            <td>
+                                <?php
+                                    // Visual pipeline: Applied -> Shortlisted -> Selected
+                                    // 'rejected' branches off in red after Applied.
+                                    $st = $app['status'];
+                                ?>
+                                <?php if ($st === 'rejected'): ?>
+                                    <div class="status-steps is-rejected">
+                                        <span class="step done">Applied</span>
+                                        <span class="step rejected">Rejected</span>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="status-steps">
+                                        <span class="step <?= in_array($st, ['shortlisted', 'selected'], true) ? 'done' : 'current' ?>">Applied</span>
+                                        <span class="step <?= $st === 'shortlisted' ? 'current' : ($st === 'selected' ? 'done' : '') ?>">Shortlisted</span>
+                                        <span class="step <?= $st === 'selected' ? 'current' : '' ?>">Selected</span>
+                                    </div>
+                                <?php endif; ?>
+                            </td>
                             <td>
                                 <a class="btn btn-sm btn-outline"
                                    href="<?= e(url('view_job.php')) ?>?id=<?= (int) $app['job_id'] ?>">View Listing</a>

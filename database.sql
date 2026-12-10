@@ -114,6 +114,22 @@ CREATE TABLE applications (
         REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------------------------------------------------------------
+-- 7) SAVED JOBS : a student bookmarking a listing
+--    UNIQUE (job_id, student_id)  => a student can save a job only ONCE
+-- ---------------------------------------------------------------------
+CREATE TABLE saved_jobs (
+    id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    student_id INT UNSIGNED NOT NULL,
+    job_id     INT UNSIGNED NOT NULL,
+    saved_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_saved (job_id, student_id),        -- no duplicate bookmarks
+    CONSTRAINT fk_saved_student FOREIGN KEY (student_id)
+        REFERENCES users(id) ON DELETE CASCADE,      -- deleting a user drops their bookmarks
+    CONSTRAINT fk_saved_job FOREIGN KEY (job_id)
+        REFERENCES jobs(id) ON DELETE CASCADE        -- deleting a job drops its bookmarks
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- =====================================================================
 --  SAMPLE DATA
 --  Demo password for ALL sample accounts:  password123
@@ -249,3 +265,11 @@ INSERT INTO applications (id, job_id, student_id, status, applied_at) VALUES
 (8,  14, 10, 'rejected',    DATE_SUB(NOW(), INTERVAL 7 DAY)),
 (9,  12, 11, 'applied',     DATE_SUB(NOW(), INTERVAL 1 DAY)),
 (10, 11, 13, 'applied',     DATE_SUB(NOW(), INTERVAL 3 DAY));
+
+-- ---- Saved jobs (bookmarks) - students 8, 9, 10, 13 ----
+INSERT INTO saved_jobs (id, student_id, job_id, saved_at) VALUES
+(1, 8,  3,  DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(2, 8,  5,  DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(3, 9,  1,  DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(4, 10, 6,  DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(5, 13, 12, DATE_SUB(NOW(), INTERVAL 4 HOUR));

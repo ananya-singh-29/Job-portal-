@@ -21,6 +21,21 @@ document.querySelectorAll('.alert-close').forEach((btn) => {
     btn.addEventListener('click', () => btn.parentElement.remove());
 });
 
+/* ---- 3) Animate dashboard chart bars from 0 to their final size ----
+   The PHP already prints the real width/height in the style attribute;
+   here we reset it to 0 and let the CSS transition do the animation. */
+document.querySelectorAll('.bar-fill, .col-fill').forEach((el) => {
+    const finalSize = el.style.width || el.style.height;
+    if (!finalSize) return;
+    if (el.classList.contains('bar-fill')) { el.style.width = '0'; }
+    else { el.style.height = '0'; }
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (el.classList.contains('bar-fill')) { el.style.width = finalSize; }
+        else { el.style.height = finalSize; }
+    }));
+});
+
 /**
  * 3) Validate a form before it is submitted.
  *    config = { fieldSelector: 'error message', ... }

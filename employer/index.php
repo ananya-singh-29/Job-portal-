@@ -34,7 +34,22 @@ $stmt = $pdo->prepare(
 $stmt->execute([':c1' => $cid, ':c2' => $cid, ':c3' => $cid, ':c4' => $cid, ':c5' => $cid]);
 $stats = $stmt->fetch();
 
-// ---- Latest 5 listings of this company ----
+// ---- Application pipeline: how MY applicants are spread across statuses ----
+$pipeline = ['applied' => 0, 'shortlisted' => 0, 'rejected' => 0, 'selected' => 0];
+$stmt = $pdo->prepare(
+    "SELECT a.status, COUNT(*) AS c
+       FROM applications a
+       JOIN jobs j ON j.id = a.job_id
+      WHERE j.company_id = :cid
+      GROUP BY a.status"
+);
+$stmt->execute([':cid' => $cid]);
+foreach ($stmt->fetchAll() as $row) {
+    $pipeline[$row['status']] = (int) $row['c'];
+}
+$pipelineTotal = array_sum($pipeline);
+
+// ---- Latest 5 listings of this company (+ applicant count per listing) ----
 $stmt = $pdo->prepare(
     "SELECT j.id, j.title, j.location, j.type, j.status, j.deadline,
             (SELECT COUNT(*) FROM applications WHERE job_id = j.id) AS applicants
@@ -45,6 +60,12 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute([':cid' => $cid]);
 $recent = $stmt->fetchAll();
+
+// Largest applicant count in the list -> normalises the mini bars (never divide by 0)
+$maxApplicants = 1;
+foreach ($recent as $r) {
+    $maxApplicants = max($maxApplicants, (int) $r['applicants']);
+}
 
 $pageTitle = 'Employer Dashboard';
 require __DIR__ . '/../includes/header.php';
@@ -91,6 +112,41 @@ require __DIR__ . '/../includes/header.php';
         </div>
     </div>
 
+    <!-- ============ Application pipeline ============ -->
+    <div class="card mt-3">
+        <div class="section-head">
+            <h2>Application Pipeline</h2>
+            <span class="muted"><?= $pipelineTotal ?> application<?= $pipelineTotal === 1 ? '' : 's' ?> received</span>
+        </div>
+
+        <?php if ($pipelineTotal === 0): ?>
+            <p class="muted mb-0">No applications yet - they will appear here the moment students start applying.</p>
+        <?php else: ?>
+            <!-- One stacked bar: each segment is that status's share of the total -->
+            <div class="pipeline-bar">
+                <?php foreach ($pipeline as $status => $count): ?>
+                    <?php if ($count > 0): ?>
+                        <span class="pipe pipe-<?= e($status) ?>"
+                              style="width: <?= round($count / $pipelineTotal * 100, 1) ?>%"
+                              title="<?= e(ucfirst($status)) ?>: <?= $count ?>"></span>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </div>
+            <div class="pipeline-legend">
+                <?php
+                // Colour matches the status badges used everywhere else
+                $legend = ['applied' => 'Applied', 'shortlisted' => 'Shortlisted',
+                           'rejected' => 'Rejected', 'selected' => 'Selected'];
+                ?>
+                <?php foreach ($legend as $status => $label): ?>
+                    <span class="legend-chip chip-<?= e($status) ?>">
+                        <?= e($label) ?> <strong><?= (int) $pipeline[$status] ?></strong>
+                    </span>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
     <!-- ============ Recent listings ============ -->
     <div class="section-head mt-3">
         <h2>Recent Listings</h2>
@@ -120,7 +176,11 @@ require __DIR__ . '/../includes/header.php';
                                 <?= $job['type'] === 'internship' ? 'Internship' : 'Job' ?></span></td>
                             <td><?= e($job['location']) ?></td>
                             <td><span class="badge badge-<?= e($job['status']) ?>"><?= e(ucfirst($job['status'])) ?></span></td>
-                            <td><?= (int) $job['applicants'] ?></td>
+                            <td>
+                                <!-- Applicant count + a mini bar (scaled to the busiest listing) -->
+                                <strong><?= (int) $job['applicants'] ?></strong>
+                                <span class="mini-bar"><span style="width: <?= (int) round($job['applicants'] / $maxApplicants * 100) ?>%"></span></span>
+                            </td>
                             <td><?= e(date('d M Y', strtotime($job['deadline']))) ?></td>
                             <td>
                                 <a class="btn btn-sm btn-outline" href="<?= e(url('employer/applicants.php')) ?>?job_id=<?= (int) $job['id'] ?>">

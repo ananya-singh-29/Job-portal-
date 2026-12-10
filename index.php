@@ -42,15 +42,19 @@ if ($type === 'job' || $type === 'internship') {
     $params[':type'] = $type;
 }
 
-// ---- Latest listings (max 9) ----
+// ---- Latest listings (max 9, unless the "View all" button was clicked) ----
+$showAll = input('show') === 'all';     // ?show=all removes the 9-row limit
+
 $sql = "SELECT j.id, j.title, j.location, j.type, j.salary, j.deadline,
                c.company_name, cat.name AS category_name
         FROM jobs j
         JOIN companies  c   ON c.id = j.company_id
         JOIN categories cat ON cat.id = j.category_id
         WHERE $where
-        ORDER BY j.created_at DESC
-        LIMIT 9";
+        ORDER BY j.created_at DESC";
+if (!$showAll) {
+    $sql .= ' LIMIT 9';
+}
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $listings = $stmt->fetchAll();
@@ -64,6 +68,23 @@ $countSql = "SELECT COUNT(*)
 $stmt = $pdo->prepare($countSql);
 $stmt->execute($params);
 $totalLive = (int) $stmt->fetchColumn();
+
+// ---- Which listings has THIS student bookmarked? (guests/employers: none) ----
+$savedIds = [];
+if (is_logged_in() && current_user()['role'] === 'student') {
+    $stmt = $pdo->prepare('SELECT job_id FROM saved_jobs WHERE student_id = :uid');
+    $stmt->execute([':uid' => (int) current_user()['id']]);
+    $savedIds = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+// "View all" URL - keeps whatever filters are active, only drops the row limit
+$viewAllUrl = url('index.php') . '?' . http_build_query(array_filter([
+    'q'        => $q,
+    'location' => $location,
+    'slug'     => $category,
+    'type'     => $type,
+    'show'     => 'all',
+]));
 
 // ---- Categories with a count of visible listings each ----
 $categories = $pdo->query(
@@ -117,7 +138,7 @@ require __DIR__ . '/includes/header.php';
                 <?php endforeach; ?>
             </select>
             <select name="type" aria-label="Type">
-                <option value="">Job or Internship</option>
+                <option value="">All types</option>
                 <option value="job"        <?= $type === 'job'        ? 'selected' : '' ?>>Jobs</option>
                 <option value="internship" <?= $type === 'internship' ? 'selected' : '' ?>>Internships</option>
             </select>
@@ -149,7 +170,15 @@ require __DIR__ . '/includes/header.php';
     <div class="container">
         <div class="section-head">
             <h2><?= ($q || $location || $category || $type) ? 'Search Results' : 'Latest Jobs & Internships' ?></h2>
-            <span class="muted"><?= count($listings) ?> listing<?= count($listings) === 1 ? '' : 's' ?></span>
+            <div class="section-head-right">
+                <?php if (count($listings) < $totalLive): ?>
+                    <!-- Show the REAL total (13), not just the 9 cards on screen -->
+                    <span class="muted">Showing <?= count($listings) ?> of <?= $totalLive ?> listings</span>
+                    <a class="btn btn-sm btn-outline" href="<?= e($viewAllUrl) ?>">View all</a>
+                <?php else: ?>
+                    <span class="muted"><?= $totalLive ?> listing<?= $totalLive === 1 ? '' : 's' ?></span>
+                <?php endif; ?>
+            </div>
         </div>
 
         <?php if (empty($listings)): ?>
@@ -168,6 +197,9 @@ require __DIR__ . '/includes/header.php';
                                 <?= $job['type'] === 'internship' ? 'Internship' : 'Job' ?>
                             </span>
                             <span class="badge badge-open">Open</span>
+                            <?php if (in_array((int) $job['id'], $savedIds, true)): ?>
+                                <span class="badge badge-saved">&#128278; Saved</span>
+                            <?php endif; ?>
                         </div>
                         <h3><a href="<?= e(url('view_job.php')) ?>?id=<?= (int) $job['id'] ?>"><?= e($job['title']) ?></a></h3>
                         <div class="job-meta">
@@ -178,8 +210,19 @@ require __DIR__ . '/includes/header.php';
                         <?php if ($job['salary']): ?>
                             <div class="salary"><?= e($job['salary']) ?></div>
                         <?php endif; ?>
+                        <?php
+                            // "Days left" = deadline minus today (public listings always
+                            // have a future deadline, so this is never negative)
+                            $daysLeft = (int) ((strtotime($job['deadline']) - strtotime('today')) / 86400);
+                            $daysClass = $daysLeft <= 2 ? 'urgent' : ($daysLeft <= 5 ? 'soon' : '');
+                            $daysText  = $daysLeft === 0 ? 'Last day'
+                                       : ($daysLeft === 1 ? '1 day left' : $daysLeft . ' days left');
+                        ?>
                         <div class="card-footer">
-                            <span>Apply by <?= e(date('d M Y', strtotime($job['deadline']))) ?></span>
+                            <span class="deadline">
+                                Apply by <?= e(date('d M Y', strtotime($job['deadline']))) ?>
+                                <span class="days-left <?= e($daysClass) ?>"><?= e($daysText) ?></span>
+                            </span>
                             <a class="btn btn-sm btn-outline" href="<?= e(url('view_job.php')) ?>?id=<?= (int) $job['id'] ?>">View</a>
                         </div>
                     </article>

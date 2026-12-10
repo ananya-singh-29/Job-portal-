@@ -44,6 +44,50 @@ $recentUsers = $pdo->query(
        FROM users ORDER BY created_at DESC LIMIT 5"
 )->fetchAll();
 
+// ---------------------------------------------------------------------
+// CHART DATA (3 small queries -> rendered as CSS bars, no JS library)
+// ---------------------------------------------------------------------
+
+// Chart 1: applications split by status
+$appsByStatus = ['applied' => 0, 'shortlisted' => 0, 'rejected' => 0, 'selected' => 0];
+foreach ($pdo->query('SELECT status, COUNT(*) AS c FROM applications GROUP BY status') as $r) {
+    $appsByStatus[$r['status']] = (int) $r['c'];
+}
+$appsTotal = array_sum($appsByStatus);
+$maxStatus = max(1, max($appsByStatus));        // never divide by zero
+
+// Chart 2: listings per category (busiest first, top 8)
+$jobsByCat = $pdo->query(
+    "SELECT cat.name AS name, COUNT(j.id) AS c
+       FROM categories cat
+       LEFT JOIN jobs j ON j.category_id = cat.id
+      GROUP BY cat.id, cat.name
+      ORDER BY c DESC, cat.name
+      LIMIT 8"
+)->fetchAll();
+$maxCat = 1;
+foreach ($jobsByCat as $row) {
+    $maxCat = max($maxCat, (int) $row['c']);
+}
+
+// Chart 3: new registrations per month for the last 6 months
+// (seed the array first so months with 0 sign-ups still show a bar)
+$monthly = [];
+for ($i = 5; $i >= 0; $i--) {
+    $monthly[date('Y-m', strtotime("-{$i} months"))] = 0;
+}
+foreach ($pdo->query(
+    "SELECT DATE_FORMAT(created_at, '%Y-%m') AS m, COUNT(*) AS c
+       FROM users
+      WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+      GROUP BY m"
+) as $r) {
+    if (isset($monthly[$r['m']])) {
+        $monthly[$r['m']] = (int) $r['c'];
+    }
+}
+$maxMonth = max(1, max($monthly));
+
 $pageTitle = 'Admin Dashboard';
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -87,6 +131,60 @@ require __DIR__ . '/../includes/header.php';
             <div class="stat-label">Blocked Users</div>
             <div class="stat-value"><?= (int) $pdo->query("SELECT COUNT(*) FROM users WHERE status='blocked'")->fetchColumn() ?></div>
             <small class="muted">cannot log in</small>
+        </div>
+    </div>
+
+    <!-- ============ Charts ============ -->
+    <div class="charts-grid mt-3">
+        <!-- Chart 1: applications by status -->
+        <div class="card chart-card">
+            <h3>Applications by Status</h3>
+            <?php if ($appsTotal === 0): ?>
+                <p class="muted mb-0">No applications yet.</p>
+            <?php else: ?>
+                <p class="muted"><?= $appsTotal ?> total</p>
+                <?php foreach ($appsByStatus as $status => $count): ?>
+                    <div class="bar-row">
+                        <span class="bar-label"><?= e(ucfirst($status)) ?></span>
+                        <span class="bar-track">
+                            <span class="bar-fill fill-<?= e($status) ?>"
+                                  style="width: <?= (int) round($count / $maxStatus * 100) ?>%"></span>
+                        </span>
+                        <span class="bar-value"><?= $count ?></span>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+
+        <!-- Chart 2: listings per category -->
+        <div class="card chart-card">
+            <h3>Listings by Category</h3>
+            <p class="muted"><?= (int) $totals['total_jobs'] ?> listings in total</p>
+            <?php foreach ($jobsByCat as $row): ?>
+                <div class="bar-row">
+                    <span class="bar-label"><?= e($row['name']) ?></span>
+                    <span class="bar-track">
+                        <span class="bar-fill fill-cat"
+                              style="width: <?= (int) round((int) $row['c'] / $maxCat * 100) ?>%"></span>
+                    </span>
+                    <span class="bar-value"><?= (int) $row['c'] ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- Chart 3: sign-ups per month (full width) -->
+        <div class="card chart-card span-2">
+            <h3>New Users &mdash; Last 6 Months</h3>
+            <p class="muted">Student and employer registrations</p>
+            <div class="col-chart">
+                <?php foreach ($monthly as $month => $count): ?>
+                    <div class="col">
+                        <span class="col-value"><?= $count ?></span>
+                        <span class="col-fill" style="height: <?= max(2, (int) round($count / $maxMonth * 100)) ?>%"></span>
+                        <span class="col-label"><?= e(date('M y', strtotime($month . '-01'))) ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 

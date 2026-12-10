@@ -41,6 +41,7 @@ if (!isset($pageTitle)) {
                 <?php elseif (current_user()['role'] === 'student'): ?>
                     <li><a href="<?= e(url('student/search.php')) ?>">Find Jobs</a></li>
                     <li><a href="<?= e(url('student/index.php')) ?>">My Applications</a></li>
+                    <li><a href="<?= e(url('student/saved.php')) ?>">&#128278; Saved</a></li>
                 <?php elseif (current_user()['role'] === 'admin'): ?>
                     <li><a href="<?= e(url('admin/index.php')) ?>">Admin</a></li>
                 <?php endif; ?>

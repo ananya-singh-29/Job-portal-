@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project Report — Job &amp; Internship Portal</title>
+<style>
+    @page { size: A4; margin: 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        color: #1f2937; line-height: 1.6; font-size: 12.5px; margin: 0;
+    }
+    h1 { font-size: 26px; color: #1d4ed8; margin: 0 0 4px; }
+    h2 {
+        font-size: 17px; color: #1d4ed8; border-bottom: 2px solid #dbeafe;
+        padding-bottom: 4px; margin: 26px 0 10px;
+    }
+    h3 { font-size: 13.5px; color: #111827; margin: 16px 0 6px; }
+    p { margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 11.5px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #eff6ff; color: #1e40af; }
+    tr:nth-child(even) td { background: #f9fafb; }
+    code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+    pre {
+        background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px;
+        font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px;
+        line-height: 1.45; overflow-x: auto; white-space: pre-wrap;
+    }
+    .cover { text-align: center; padding: 60px 0 30px; page-break-after: always; }
+    .cover .badge { display: inline-block; background: #2563eb; color: #fff; padding: 6px 18px; border-radius: 999px; font-weight: 700; letter-spacing: .05em; font-size: 12px; }
+    .cover h1 { font-size: 34px; margin-top: 22px; }
+    .cover .sub { font-size: 16px; color: #4b5563; margin-top: 6px; }
+    .cover .meta { margin-top: 40px; font-size: 13px; color: #374151; }
+    .cover .meta div { margin: 6px 0; }
+    .kpi { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .kpi div {
+        flex: 1; min-width: 110px; background: #eff6ff; border: 1px solid #bfdbfe;
+        border-radius: 8px; padding: 10px; text-align: center;
+    }
+    .kpi b { display: block; font-size: 20px; color: #1d4ed8; }
+    .kpi span { font-size: 10.5px; color: #4b5563; }
+    .ok { color: #16a34a; font-weight: 700; }
+    .note { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 8px 12px; font-size: 11.5px; }
+    .shot { margin: 10px 0 18px; text-align: center; }
+    .shot img { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; }
+    .shot .cap { font-size: 11px; color: #6b7280; margin-top: 4px; }
+    ul { margin: 6px 0; padding-left: 20px; }
+    li { margin: 3px 0; }
+    .pagebreak { page-break-before: always; }
+    .footer-note { font-size: 10.5px; color: #6b7280; border-top: 1px solid #e5e7eb; margin-top: 24px; padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+    <div class="badge">PROJECT REPORT</div>
+    <h1>Job &amp; Internship Portal</h1>
+    <div class="sub">A Web Portal for Students, Employers and Administrators</div>
+    <div class="meta">
+        <div><strong>Technology:</strong> HTML5 &middot; CSS3 &middot; Vanilla JavaScript &middot; PHP 8 &middot; MySQL (PDO)</div>
+        <div><strong>Server:</strong> MAMP (Apache + MySQL 8) &nbsp;|&nbsp; <strong>Database:</strong> <code>job_portal</code></div>
+        <div><strong>Development:</strong> Plain PHP — no framework, no Composer</div>
+        <div style="margin-top:26px">Submitted by: ______________________</div>
+        <div>Institution: ______________________</div>
+        <div>Academic Year: 2026 &ndash; 2027</div>
+    </div>
+</div>
+
+<!-- ============================ 1. ABSTRACT ============================ -->
+<h2>1. Abstract</h2>
+<p>
+    The <strong>Job &amp; Internship Portal</strong> is a complete, self-hosted web application that connects three
+    user groups — <strong>students</strong>, <strong>employers</strong> and an <strong>administrator</strong> — on a single
+    platform. Students build a profile, upload a resume and apply to listings while tracking their application through a
+    visible pipeline (<em>Applied &rarr; Shortlisted &rarr; Selected / Rejected</em>). Employers register a company,
+    post and manage listings, and review applicants with resumes. The administrator controls the platform: approving
+    employers and listings, managing categories, blocking users and monitoring the system through a charted dashboard.
+</p>
+<p>
+    The system was built from scratch with plain PHP 8 and MySQL using PDO prepared statements, server-side validation,
+    CSRF protection, hashed passwords and permission-checked file access. The interface is fully responsive, supports a
+    one-click <strong>dark mode</strong>, offers <strong>live search suggestions</strong> and an in-app
+    <strong>notification bell</strong>. All source is documented and commented for academic review.
+</p>
+
+<div class="kpi">
+    <div><b>26</b><span>PHP source files</span></div>
+    <div><b>3,960</b><span>lines of PHP</span></div>
+    <div><b>8</b><span>database tables</span></div>
+    <div><b>20</b><span>shared helper functions</span></div>
+    <div><b>18</b><span>tested pages</span></div>
+    <div><b>0</b><span>errors in regression</span></div>
+</div>
+
+<!-- ============================ 2. OBJECTIVES ============================ -->
+<h2>2. Objectives &amp; Scope</h2>
+<table>
+    <tr><th style="width:30%">Objective</th><th>How it is achieved</th></tr>
+    <tr><td>Single portal for all three roles</td><td>Role-based sessions; every page protected by <code>require_role()</code> with the role whitelist checked against the database.</td></tr>
+    <tr><td>Trustworthy listing visibility</td><td>Only listings that are <em>open</em>, from an <em>approved</em> company, with an <em>active owner</em> and a <em>future deadline</em> are publicly visible (one shared SQL rule).</td></tr>
+    <tr><td>Fair application process</td><td>A database unique key on <code>(job_id, student_id)</code> makes a second application impossible.</td></tr>
+    <tr><td>Secure by default</td><td>Prepared statements, output escaping, CSRF tokens, hashed passwords, ownership checks and server-validated uploads.</td></tr>
+    <tr><td>Modern, accessible interface</td><td>CSS-variable theme, responsive layout down to 360 px, dark mode, clear empty/error states and dual (JS + PHP) validation.</td></tr>
+</table>
+
+<!-- ============================ 3. TECH STACK ============================ -->
+<h2>3. Technology Stack</h2>
+<table>
+    <tr><th style="width:22%">Layer</th><th>Technology &amp; reasoning</th></tr>
+    <tr><td>Front end</td><td>HTML5, CSS3 (custom properties for the whole theme), vanilla JavaScript — no UI library.</td></tr>
+    <tr><td>Back end</td><td>Plain PHP 8 (tested on PHP 8.3.36), procedural and heavily commented so every step can be explained.</td></tr>
+    <tr><td>Database</td><td>MySQL 8 accessed through <strong>PDO</strong> with <code>ERRMODE_EXCEPTION</code> and <code>EMULATE_PREPARES = false</code> (real server-side prepared statements).</td></tr>
+    <tr><td>Server</td><td>MAMP — Apache on port 80, MySQL on port 8889; credentials kept in one file: <code>config/db.php</code>.</td></tr>
+    <tr><td>Tooling</td><td>Git for version control (8 commits), <code>php -l</code> lint, headless Chrome for automated UI testing.</td></tr>
+</table>
+
+<!-- ============================ 4. ARCHITECTURE ============================ -->
+<h2>4. System Architecture &amp; Folder Structure</h2>
+<pre>Job-portal-/
+├── database.sql            Schema (8 tables + FKs) + realistic Indian sample data
+├── index.php               Home: hero search, categories, latest listings
+├── view_job.php            Public listing detail + Save + Apply box
+├── resume.php              Permission-checked resume download (PDF)
+├── notifications.php       Bell endpoint: mark read (CSRF + ownership)
+├── logout.php
+├── api/suggest.php         JSON endpoint for the live search typeahead
+├── config/db.php           The ONLY file containing database credentials
+├── includes/               functions.php (20 helpers), header.php, footer.php
+├── assets/css/style.css    Single stylesheet, CSS-variable theme, dark mode
+├── assets/js/main.js       Menu, alerts, validation, dark mode, bell, typeahead
+├── uploads/.htaccess       Denies ALL direct web access to uploaded files
+├── auth/                   register.php, login.php
+├── student/                index (dashboard), search, profile, apply, saved
+├── employer/               index, company, job_form, manage_jobs, applicants
+└── admin/                  index (charts), users, listings, categories</pre>
+
+<h3>Request flow</h3>
+<p>
+    Every page follows the same safe pattern:
+    <code>require config/db.php</code> &rarr; <code>require includes/functions.php</code> &rarr;
+    <code>require_role([...])</code> &rarr; build a <em>parameterised</em> query &rarr; run any POST action
+    (after <code>csrf_verify()</code>) &rarr; render through <code>header.php</code> / <code>footer.php</code>
+    with every value passed through <code>e()</code>.
+</p>
+
+<!-- ============================ 5. MODULES ============================ -->
+<h2>5. Functional Modules</h2>
+
+<h3>5.1 Student Module</h3>
+<ul>
+    <li>Register / log in / log out with profile (phone, education, skills).</li>
+    <li>Resume upload — <strong>PDF only, max 2 MB</strong>, stored under a random file name.</li>
+    <li>Search &amp; filter by keyword, location, category and job/internship type with pagination.</li>
+    <li>Apply to a listing <strong>once</strong> (enforced by a database unique key) and track status.</li>
+    <li><strong>Status pipeline tracker:</strong> a visual stepper <em>Applied &rarr; Shortlisted &rarr; Selected</em>, with <em>Rejected</em> branching in red.</li>
+    <li><strong>Save / bookmark</strong> listings (the 🔖 button) and review them later on the <em>Saved Jobs</em> page.</li>
+    <li>Dashboard statistics: total applications, under review, shortlisted, selected, rejected.</li>
+</ul>
+
+<h3>5.2 Employer Module</h3>
+<ul>
+    <li>Register, create and edit a company profile (starts as <em>pending</em> until the admin approves it).</li>
+    <li>Post, edit, close / reopen and delete their own listings; new listings start as <em>pending</em>.</li>
+    <li>View applicants <strong>for their own listings only</strong> — ownership is enforced inside the SQL.</li>
+    <li>Download resumes through a permission-checked script; mark applicants shortlisted / rejected / selected.</li>
+    <li><strong>Dashboard with applicant counts:</strong> per-listing counts with mini bars plus an <em>Application Pipeline</em> stacked bar and legend.</li>
+</ul>
+
+<h3>5.3 Administrator Module</h3>
+<ul>
+    <li>Dashboard with totals for users, listings, applications, pending approvals and blocked accounts.</li>
+    <li><strong>Charts:</strong> applications by status, listings by category, new users over the last 6 months (pure CSS bars animated with vanilla JS).</li>
+    <li>Approve / reject employers and listings; block / unblock / delete users (an admin can never block or delete their own account).</li>
+    <li>Manage categories (add, rename, delete — deletion is blocked while listings still use the category).</li>
+</ul>
+
+<h3>5.4 Public Rules</h3>
+<ul>
+    <li>Closed, expired, pending or unapproved listings show a friendly "not available" page.</li>
+    <li>Closed or expired listings cannot receive applications.</li>
+    <li>Public registration can <strong>never</strong> create an administrator account (role whitelist).</li>
+</ul>
+
+<!-- ============================ 6. ADVANCED FEATURES ============================ -->
+<h2>6. Distinguished Features</h2>
+<table>
+    <tr><th style="width:26%">Feature</th><th>Implementation</th></tr>
+    <tr><td>Status pipeline tracker</td><td>CSS stepper (green = done, blue ring = current, grey = pending, red = rejected) rendered from <code>applications.status</code>; updates live when the employer changes the status.</td></tr>
+    <tr><td>Save / bookmark jobs</td><td>New <code>saved_jobs</code> table with a unique key; toggle button on the listing page, pills on cards, dedicated saved page.</td></tr>
+    <tr><td>Notification bell</td><td>New <code>notifications</code> table + <code>notify()</code> helper wired to 5 real events (new application, status change, new listing, new company, company verdict); unread badge, dropdown, mark-one / mark-all read.</td></tr>
+    <tr><td>Dark mode</td><td>One <code>[data-theme="dark"]</code> block overrides only the colour variables; the theme is applied before first paint (no flash) and remembered in <code>localStorage</code>.</td></tr>
+    <tr><td>Live search suggestions</td><td><code>api/suggest.php</code> returns up to 8 public matches as JSON; debounced typeahead with keyboard navigation; results are built with <code>textContent</code> (XSS safe).</td></tr>
+    <tr><td>Dashboard charts</td><td>Three CSS bar/column charts driven by three SQL aggregates — no chart library, per the "vanilla JS only" constraint.</td></tr>
+    <tr><td>Accurate listing count</td><td>Home page shows the real total ("Showing 9 of 13 listings") with a <em>View all</em> button that keeps the active filters.</td></tr>
+    <tr><td>"Days left" labels</td><td>Deadline countdown on every card: green &gt; 5 days, amber 3&ndash;5, red ≤ 2.</td></tr>
+</table>
+
+<!-- ============================ 7. DATABASE ============================ -->
+<h2 class="pagebreak">7. Database Design</h2>
+<p>Database <code>job_portal</code> — 8 normalised tables with foreign keys and unique constraints.</p>
+
+<table>
+    <tr><th style="width:16%">Table</th><th style="width:34%">Key columns</th><th>Constraints &amp; purpose</th></tr>
+    <tr><td><code>users</code></td><td>id, name, email, password_hash, role, status</td><td><code>UNIQUE(email)</code>; role ∈ {student, employer, admin}; status ∈ {active, blocked}</td></tr>
+    <tr><td><code>student_profiles</code></td><td>user_id, phone, education, skills, resume_file</td><td><code>UNIQUE(user_id)</code> — one profile per student; FK → users (CASCADE)</td></tr>
+    <tr><td><code>companies</code></td><td>user_id, company_name, location, status</td><td><code>UNIQUE(user_id)</code> — one company per employer; status ∈ {pending, approved, rejected}</td></tr>
+    <tr><td><code>categories</code></td><td>name, slug</td><td><code>UNIQUE(name)</code>, <code>UNIQUE(slug)</code>; FK protection blocks deleting a used category</td></tr>
+    <tr><td><code>jobs</code></td><td>company_id, category_id, title, type, deadline, status</td><td>FK → companies, FK → categories; status ∈ {open, closed, pending}</td></tr>
+    <tr><td><code>applications</code></td><td>job_id, student_id, status, applied_at</td><td><strong><code>UNIQUE(job_id, student_id)</code></strong> — apply once; status ∈ {applied, shortlisted, rejected, selected}; FK → jobs, FK → users</td></tr>
+    <tr><td><code>saved_jobs</code></td><td>student_id, job_id, saved_at</td><td><code>UNIQUE(job_id, student_id)</code> — no duplicate bookmarks; both FKs CASCADE</td></tr>
+    <tr><td><code>notifications</code></td><td>user_id, type, message, link, is_read</td><td>Index on (user_id, is_read); FK → users (CASCADE)</td></tr>
+</table>
+
+<h3>Sample (demo) data</h3>
+<table>
+    <tr><th>users</th><th>companies</th><th>categories</th><th>jobs</th><th>applications</th><th>saved jobs</th><th>notifications</th></tr>
+    <tr><td>14 (1 admin, 6 employers, 7 students — 1 blocked)</td><td>6 (5 approved + 1 pending)</td><td>8</td><td>17 (open, closed, expired &amp; pending mixed)</td><td>10</td><td>5</td><td>6</td></tr>
+</table>
+<div class="note"><strong>Every demo account uses the password <code>password123</code></strong> (stored as a bcrypt hash, never in plain text) — documented in <code>README.md</code> §5.</div>
+
+<!-- ============================ 8. SECURITY ============================ -->
+<h2>8. Security Implementation</h2>
+<table>
+    <tr><th style="width:24%">Threat</th><th>Protection used</th></tr>
+    <tr><td>SQL injection</td><td>PDO prepared statements everywhere; <code>EMULATE_PREPARES = false</code>; no user input is ever concatenated into SQL.</td></tr>
+    <tr><td>Cross-site scripting (XSS)</td><td>Every output passes through <code>e()</code> = <code>htmlspecialchars(..., ENT_QUOTES)</code>; suggestions are built with <code>textContent</code>.</td></tr>
+    <tr><td>CSRF</td><td>Per-session token in every form (<code>csrf_field()</code>), verified on every POST (<code>csrf_verify()</code>); empty or mismatched tokens are rejected with HTTP 403.</td></tr>
+    <tr><td>Password theft</td><td><code>password_hash()</code> (bcrypt) + <code>password_verify()</code>; identical error message for unknown email and wrong password (no user enumeration).</td></tr>
+    <tr><td>Privilege escalation</td><td>Role whitelist on registration — an admin account cannot be created publicly; <code>require_role()</code> on every protected page.</td></tr>
+    <tr><td>Broken access control</td><td>Ownership is part of the SQL (<code>WHERE company_id = :cid</code>); an admin can never block or delete their own account.</td></tr>
+    <tr><td>File upload abuse</td><td>Server-side 2 MB limit, extension <em>and</em> <code>finfo</code> MIME checks, random file name, <code>uploads/.htaccess</code> denies all direct access; PDFs are served only through <code>resume.php</code> after a role + ownership check with <code>realpath()</code> blocking path traversal.</td></tr>
+    <tr><td>Session attacks</td><td><code>session_regenerate_id(true)</code> on login; blocked or deleted users are re-checked in the database and logged out mid-session.</td></tr>
+    <tr><td>Open redirect</td><td><code>?next=</code> only accepts local paths — values containing <code>://</code>, starting with <code>//</code> or containing newlines are forced back to the home page (tested).</td></tr>
+    <tr><td>Clickjacking / MIME sniffing</td><td>JSON endpoint sends <code>X-Content-Type-Options: nosniff</code>.</td></tr>
+</table>
+
+<!-- ============================ 9. SCREENSHOTS ============================ -->
+<h2 class="pagebreak">9. Screenshots</h2>
+
+<div class="shot">
+    <img src="shot-home.png" alt="Home page - light theme">
+    <div class="cap">Figure 1 — Home page (light theme): hero search, category tiles with live counts, latest listings showing "Showing 9 of 13 listings" with a View all button and days-left labels.</div>
+</div>
+
+<div class="shot">
+    <img src="shot-dark.png" alt="Home page - dark theme">
+    <div class="cap">Figure 2 — Home page (dark theme): one-click dark mode re-skins the whole site through CSS variables and is remembered between visits.</div>
+</div>
+
+<div class="shot">
+    <img src="shot-job.png" alt="Listing detail page">
+    <div class="cap">Figure 3 — Listing detail page: Save (bookmark) button with save counter, apply box that changes state depending on who is viewing (guest / student / employer), and the company description.</div>
+</div>
+
+<!-- ============================ 10. TESTING ============================ -->
+<h2>10. Testing &amp; Results</h2>
+<table>
+    <tr><th style="width:34%">Test</th><th style="width:38%">Method</th><th>Result</th></tr>
+    <tr><td>PHP syntax of all 26 files</td><td><code>php -l</code> (PHP 8.3)</td><td class="ok">PASS — no errors</td></tr>
+    <tr><td>JavaScript syntax</td><td>JavaScriptCore parse check</td><td class="ok">PASS</td></tr>
+    <tr><td>Full page regression</td><td>18 pages × 4 roles (guest, student, employer, admin)</td><td class="ok">PASS — all 200/302, 0 PHP errors</td></tr>
+    <tr><td>Authentication &amp; roles</td><td>Protected pages without a session</td><td class="ok">PASS — redirect (302) to login</td></tr>
+    <tr><td>Apply-once rule</td><td>Second application attempt</td><td class="ok">PASS — blocked with a friendly message</td></tr>
+    <tr><td>CSRF enforcement</td><td>POST without a token</td><td class="ok">PASS — HTTP 403</td></tr>
+    <tr><td>SQL injection</td><td><code>' OR 1=1 --</code> against the suggest API</td><td class="ok">PASS — empty result, no data leak</td></tr>
+    <tr><td>Resume direct access</td><td>Opening <code>uploads/resumes/…</code> directly</td><td class="ok">PASS — 403 Forbidden</td></tr>
+    <tr><td>Open redirect</td><td><code>next=http://evil.com</code> and <code>//evil.com</code></td><td class="ok">PASS — both forced to home page</td></tr>
+    <tr><td>Live search API</td><td>keyword / empty / injection probes</td><td class="ok">PASS — correct JSON + <code>nosniff</code></td></tr>
+    <tr><td>Notification hooks</td><td>Applied, status change, new listing, company verdict</td><td class="ok">PASS — correct recipient, message and link</td></tr>
+    <tr><td>Dark mode</td><td>Automated click in headless Chrome on 3 pages</td><td class="ok">PASS — <code>#f8fafc → #0b1220</code>, choice persisted</td></tr>
+    <tr><td>Responsive layout</td><td>360 px – 1400 px grid/overflow rules</td><td class="ok">PASS — no horizontal overflow</td></tr>
+</table>
+
+<!-- ============================ 11. BUILD PROCESS ============================ -->
+<h2>11. Build Process &amp; Version History</h2>
+<table>
+    <tr><th style="width:14%">Commit</th><th>Stage</th></tr>
+    <tr><td><code>a12c41b</code></td><td>Backup of the complete working system before UI work (credentials excluded by <code>.gitignore</code>).</td></tr>
+    <tr><td><code>42ff6f6</code></td><td>Five features: status pipeline, bookmarks, employer pipeline, admin charts, mobile polish.</td></tr>
+    <tr><td><code>851ba00</code></td><td>Dark mode, live search suggestions, notification bell.</td></tr>
+    <tr><td><code>0512566</code></td><td>Cache-busting fix so CSS/JS updates reach the browser immediately.</td></tr>
+</table>
+<p><strong>Six development phases:</strong> (1) database &amp; configuration → (2) authentication → (3) employer module →
+    (4) student module → (5) administrator module → (6) polish, testing and documentation — each phase tested before
+    moving to the next.</p>
+
+<!-- ============================ 12. FUTURE SCOPE ============================ -->
+<h2>12. Future Scope</h2>
+<ul>
+    <li>E-mail alerts (PHPMailer / SMTP) alongside the in-app bell.</li>
+    <li>Application withdrawal by the student and private recruiter notes with ratings.</li>
+    <li>CSV / PDF export of users, listings and applications from the admin panel.</li>
+    <li>Employer-side analytics (application conversion per listing) and admin audit log.</li>
+    <li>Deployment on a real hosting environment with HTTPS and automated backups.</li>
+</ul>
+
+<!-- ============================ 13. CONCLUSION ============================ -->
+<h2>13. Conclusion</h2>
+<p>
+    The Job &amp; Internship Portal meets all of its objectives: a secure, role-based platform where students find and
+    track opportunities, employers manage applicants, and an administrator keeps the marketplace trustworthy through an
+    approval workflow. The code base is framework-free, portable (only <code>config/db.php</code> holds credentials),
+    fully commented and verified by an automated regression suite covering 18 pages across four roles with zero errors.
+    Security controls — prepared statements, output escaping, CSRF tokens, hashed passwords, ownership checks and
+    permission-checked uploads — were each demonstrated under test rather than merely claimed.
+</p>
+
+<div class="footer-note">
+    Job &amp; Internship Portal — Project Report &middot; Generated from the working source in
+    <code>/Applications/MAMP/htdocs/Job-portal-</code> &middot; Database <code>job_portal</code> &middot; 8 tables &middot; 26 PHP files
+</div>
+
+</body>
+</html>

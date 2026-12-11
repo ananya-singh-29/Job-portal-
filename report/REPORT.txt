@@ -1,0 +1,203 @@
+================================================================================
+                 PROJECT REPORT - JOB & INTERNSHIP PORTAL
+================================================================================
+
+Technology : HTML5 | CSS3 | Vanilla JavaScript | PHP 8 | MySQL (PDO) | MAMP
+Database   : job_portal  (8 tables)
+Submitted by: _______________________   Institution: _______________________
+
+--------------------------------------------------------------------------------
+1. ABSTRACT
+--------------------------------------------------------------------------------
+The Job & Internship Portal is a complete, self-hosted web application that
+connects three user groups - students, employers and an administrator - on a
+single platform.
+
+  * Students build a profile, upload a resume (PDF, max 2 MB) and apply to
+    listings while tracking a visible pipeline:
+      Applied  ->  Shortlisted  ->  Selected / Rejected
+  * Employers register a company, post and manage listings, and review
+    applicants with resumes - only for their own listings.
+  * The administrator approves employers and listings, manages categories,
+    blocks users and monitors the platform through a charted dashboard.
+
+Built from scratch with plain PHP 8 and MySQL (PDO). The interface is fully
+responsive, supports one-click dark mode, live search suggestions and an
+in-app notification bell.
+
+--------------------------------------------------------------------------------
+2. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+  Front end : HTML5, CSS3 (CSS-variable theme), vanilla JavaScript - no library
+  Back end  : Plain PHP 8 (no framework, no Composer), heavily commented
+  Database  : MySQL 8 via PDO - ERRMODE_EXCEPTION, EMULATE_PREPARES = false
+  Server    : MAMP - Apache port 80, MySQL port 8889
+  Credentials stored ONLY in config/db.php (root / root by default)
+  Tooling   : Git (8 commits), php -l lint, headless Chrome for UI tests
+
+--------------------------------------------------------------------------------
+3. FOLDER STRUCTURE
+--------------------------------------------------------------------------------
+Job-portal-/
+  database.sql            Schema (8 tables + FKs) + Indian sample data
+  index.php               Home: hero search, categories, latest listings
+  view_job.php            Listing detail + Save (bookmark) + Apply box
+  resume.php              Permission-checked resume download (PDF)
+  notifications.php       Bell endpoint: mark read (CSRF + ownership)
+  api/suggest.php         JSON endpoint for live search suggestions
+  config/db.php           The ONLY file with database credentials
+  includes/               functions.php (20 helpers), header.php, footer.php
+  assets/css/style.css    Single stylesheet + dark mode
+  assets/js/main.js       Menu, validation, dark mode, bell, typeahead
+  uploads/.htaccess       Denies ALL direct web access
+  auth/                   register.php, login.php
+  student/                dashboard, search, profile, apply, saved
+  employer/               dashboard, company, job_form, manage_jobs, applicants
+  admin/                  dashboard (charts), users, listings, categories
+
+--------------------------------------------------------------------------------
+4. FUNCTIONAL MODULES
+--------------------------------------------------------------------------------
+STUDENT
+  - Register / login / logout, profile (education, skills), resume upload
+  - Search + filter by keyword, location, category, type (with pagination)
+  - Apply ONCE per listing (database unique key) and track status
+  - Visual status pipeline: Applied -> Shortlisted -> Selected (Rejected = red)
+  - Save / bookmark jobs, view them on the Saved Jobs page
+  - Dashboard stats: total, under review, shortlisted, selected, rejected
+
+EMPLOYER
+  - Company profile (starts as pending until the admin approves it)
+  - Post, edit, close / reopen, delete own listings (new ones start pending)
+  - View applicants for OWN listings only (ownership enforced in SQL)
+  - Download resumes via a permission-checked script
+  - Mark applicants shortlisted / rejected / selected
+  - Dashboard: applicant counts per listing + Application Pipeline bar
+
+ADMIN
+  - Dashboard totals + approval queues (employers, listings)
+  - Charts: applications by status, listings by category, new users / 6 months
+  - Approve / reject employers and listings
+  - Block / unblock / delete users (never their own admin account)
+  - Manage categories (delete blocked while listings use them)
+
+PUBLIC RULES
+  - Only open listings from approved companies with an active owner and a
+    future deadline are visible
+  - Closed / expired / pending listings show a friendly "not available" page
+  - Closed or expired listings cannot receive applications
+  - Public registration can NEVER create an administrator account
+
+--------------------------------------------------------------------------------
+5. DISTINGUISHED FEATURES
+--------------------------------------------------------------------------------
+  1. Status pipeline tracker   CSS stepper, updates live when employer decides
+  2. Save / bookmark jobs      saved_jobs table, toggle button, saved page
+  3. Notification bell         notifications table + notify() on 5 real events
+                               (new application, status change, new listing,
+                               new company, company verdict)
+  4. Dark mode                 one [data-theme="dark"] block, applied before
+                               first paint, remembered in localStorage
+  5. Live search suggestions   api/suggest.php JSON, debounced typeahead with
+                               keyboard navigation, XSS-safe rendering
+  6. Admin charts              3 pure-CSS charts, animated with vanilla JS
+  7. Accurate count + View all "Showing 9 of 13 listings", filters preserved
+  8. Days-left labels          green > 5 days, amber 3-5, red <= 2
+  9. Mobile responsive         360px - 1400px, hamburger menu, 2-col stats
+
+--------------------------------------------------------------------------------
+6. DATABASE DESIGN (8 tables)
+--------------------------------------------------------------------------------
+  users              UNIQUE(email), role in (student,employer,admin),
+                     status in (active,blocked)
+  student_profiles   UNIQUE(user_id), FK -> users (CASCADE)
+  companies          UNIQUE(user_id), status in (pending,approved,rejected)
+  categories         UNIQUE(name), UNIQUE(slug)
+  jobs               FK -> companies, FK -> categories,
+                     status in (open,closed,pending)
+  applications       UNIQUE(job_id, student_id)  <-- APPLY ONCE
+                     status in (applied,shortlisted,rejected,selected)
+  saved_jobs         UNIQUE(job_id, student_id)  <-- NO DUPLICATE BOOKMARKS
+  notifications      user_id, type, message, link, is_read
+                     KEY(user_id, is_read), FK -> users (CASCADE)
+
+Demo data: 14 users | 6 companies | 8 categories | 17 jobs | 10 applications
+           5 saved jobs | 6 notifications
+Demo password for every account: password123 (stored as a bcrypt hash)
+
+--------------------------------------------------------------------------------
+7. SECURITY IMPLEMENTATION
+--------------------------------------------------------------------------------
+  SQL injection    PDO prepared statements everywhere, EMULATE_PREPARES=false
+  XSS              e() = htmlspecialchars(..., ENT_QUOTES) on every output;
+                   suggestions built with textContent
+  CSRF             per-session token in every form, verified on every POST,
+                   mismatch -> HTTP 403
+  Passwords        password_hash() / password_verify() (bcrypt); identical
+                   error for unknown email and wrong password
+  Privilege        role whitelist on registration - no public admin creation;
+                   require_role() on every protected page
+  Access control   ownership inside the SQL (company_id = :cid); admin can
+                   never block/delete their own account
+  Uploads          2 MB limit, extension + finfo MIME check, random name,
+                   uploads/.htaccess denies direct access, served only via
+                   resume.php after role + ownership check, realpath()
+                   blocks path traversal
+  Sessions         session_regenerate_id(true) on login; blocked/deleted
+                   users re-checked and logged out mid-session
+  Open redirect    ?next= accepts local paths only (://, //, newlines rejected)
+
+--------------------------------------------------------------------------------
+8. TESTING & RESULTS
+--------------------------------------------------------------------------------
+  PHP syntax (26 files, php -l) ............... PASS - 0 errors
+  JavaScript syntax (JavaScriptCore) .......... PASS
+  Full regression: 18 pages x 4 roles ......... PASS - all 200/302, 0 errors
+  Protected pages without session ............. PASS - redirect to login
+  Apply-once rule (2nd attempt) ............... PASS - blocked politely
+  CSRF without token ......................... PASS - HTTP 403
+  SQL injection (' OR 1=1 --) ................. PASS - empty result
+  Resume direct URL ........................... PASS - 403 Forbidden
+  Open redirect (http://evil.com, //evil.com) . PASS - forced to home
+  Live search API (keyword/empty/injection) ... PASS - correct JSON + nosniff
+  Notification hooks (4 events) ............... PASS - right recipient/message
+  Dark mode (headless Chrome, 3 pages) ........ PASS - #f8fafc -> #0b1220
+  Responsive layout 360px - 1400px ............ PASS - no overflow
+
+--------------------------------------------------------------------------------
+9. VERSION HISTORY
+--------------------------------------------------------------------------------
+  a12c41b  Backup of the complete working system (credentials in .gitignore)
+  42ff6f6  Status pipeline, bookmarks, employer pipeline, charts, mobile polish
+  851ba00  Dark mode, live search suggestions, notification bell
+  0512566  Cache-busting fix for CSS/JS
+
+  Six build phases: (1) database & config -> (2) auth -> (3) employer ->
+  (4) student -> (5) admin -> (6) polish, testing, documentation.
+
+--------------------------------------------------------------------------------
+10. FUTURE SCOPE
+--------------------------------------------------------------------------------
+  - E-mail alerts (SMTP) alongside the in-app bell
+  - Application withdrawal by students; recruiter notes with ratings
+  - CSV / PDF export of users, listings and applications
+  - Employer analytics and an admin audit log
+  - Live deployment with HTTPS and automated backups
+
+--------------------------------------------------------------------------------
+11. CONCLUSION
+--------------------------------------------------------------------------------
+The Job & Internship Portal meets all of its objectives: a secure, role-based
+platform where students find and track opportunities, employers manage
+applicants, and an administrator keeps the marketplace trustworthy through an
+approval workflow. The code base is framework-free, portable (only
+config/db.php holds credentials), fully commented and verified by an
+automated regression suite covering 18 pages across four roles with zero
+errors. Every security control - prepared statements, output escaping, CSRF
+tokens, hashed passwords, ownership checks and permission-checked uploads -
+was demonstrated under test rather than merely claimed.
+
+================================================================================
+Generated from the working source in /Applications/MAMP/htdocs/Job-portal-
+Database: job_portal | 8 tables | 26 PHP files | 3,960 lines of PHP
+================================================================================

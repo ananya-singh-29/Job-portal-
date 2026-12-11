@@ -130,6 +130,23 @@ CREATE TABLE saved_jobs (
         REFERENCES jobs(id) ON DELETE CASCADE        -- deleting a job drops its bookmarks
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------------------------------------------------------------
+-- 8) NOTIFICATIONS : in-app messages shown by the bell in the navbar
+--    is_read = 0 -> unread (counted in the red badge)
+-- ---------------------------------------------------------------------
+CREATE TABLE notifications (
+    id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT UNSIGNED NOT NULL,                -- WHO receives it
+    type       VARCHAR(30)  NOT NULL,                -- status / application / approval
+    message    VARCHAR(255) NOT NULL,                -- what happened
+    link       VARCHAR(190) NOT NULL DEFAULT '',     -- page it leads to
+    is_read    TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_notif_user (user_id, is_read),
+    CONSTRAINT fk_notif_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE       -- deleting a user drops their alerts
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- =====================================================================
 --  SAMPLE DATA
 --  Demo password for ALL sample accounts:  password123
@@ -273,3 +290,12 @@ INSERT INTO saved_jobs (id, student_id, job_id, saved_at) VALUES
 (3, 9,  1,  DATE_SUB(NOW(), INTERVAL 3 DAY)),
 (4, 10, 6,  DATE_SUB(NOW(), INTERVAL 1 DAY)),
 (5, 13, 12, DATE_SUB(NOW(), INTERVAL 4 HOUR));
+
+-- ---- Notifications (bell) - one demo message for each role ----
+INSERT INTO notifications (id, user_id, type, message, link, is_read, created_at) VALUES
+(1, 8, 'status',      'Your application for "Java Backend Developer" was shortlisted.', 'student/index.php', 0, DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(2, 8, 'status',      'Your application for "Junior PHP Developer" is under review.',   'student/index.php', 1, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(3, 2, 'application', 'Kavya Reddy applied to "Junior PHP Developer".',                 'employer/applicants.php?job_id=1', 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+(4, 2, 'application', 'Meera Krishnan applied to "Junior PHP Developer".',              'employer/applicants.php?job_id=1', 0, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(5, 1, 'approval',    'A new company is waiting for your approval.',                    'admin/users.php?role=employer', 0, DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+(6, 1, 'approval',    'A new listing is waiting for your approval.',                    'admin/listings.php?status=pending', 1, DATE_SUB(NOW(), INTERVAL 2 DAY));

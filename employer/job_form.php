@@ -110,6 +110,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':sal' => $old['salary'],       ':dl'  => $old['deadline'],
             ]);
             flash_set('success', 'Listing submitted! It will go live once the admin approves it.');
+
+            // Ring every admin's bell: something needs approval
+            notify($pdo, admin_ids($pdo), 'approval',
+                'New listing "' . $old['title'] . '" from ' . $company['company_name'] . ' is waiting for approval.',
+                'admin/listings.php?status=pending');
         }
         redirect('employer/manage_jobs.php');
     }

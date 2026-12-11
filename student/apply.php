@@ -28,7 +28,7 @@ $backTo = $jobId > 0 ? 'view_job.php?id=' . $jobId : 'student/search.php';
 
 // 3) The listing must be publicly visible (open + approved + not expired)
 $stmt = $pdo->prepare(
-    'SELECT j.id, j.title
+    'SELECT j.id, j.title, c.user_id AS owner_id
        FROM jobs j
        JOIN companies c ON c.id = j.company_id
       WHERE j.id = :id AND ' . public_listing_where()
@@ -57,6 +57,11 @@ try {
     );
     $stmt->execute([':j' => $jobId, ':s' => $uid]);
     flash_set('success', 'Application submitted for "' . $job['title'] . '"!');
+
+    // Ring the employer's bell: a new applicant arrived
+    notify($pdo, (int) $job['owner_id'], 'application',
+        current_user()['name'] . ' applied to "' . $job['title'] . '".',
+        'employer/applicants.php?job_id=' . (int) $jobId);
 } catch (PDOException $e) {
     // UNIQUE (job_id, student_id) fired = a duplicate slipped past the check above
     flash_set('info', 'You have already applied to this listing.');

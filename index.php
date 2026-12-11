@@ -119,8 +119,12 @@ require __DIR__ . '/includes/header.php';
         <p>Search <?= e((string) $totalLive) ?> live opportunities from approved companies across India.</p>
 
         <form class="search-bar" method="get" action="<?= e(url('index.php')) ?>">
-            <input type="text" name="q" placeholder="Keyword: PHP, designer, analyst..."
-                   value="<?= e($q) ?>" aria-label="Keyword">
+            <div class="suggest-wrap">
+                <input type="text" name="q" id="searchKeyword" placeholder="Keyword: PHP, designer, analyst..."
+                       value="<?= e($q) ?>" aria-label="Keyword" autocomplete="off">
+                <!-- Live suggestions injected here by main.js -->
+                <ul class="suggest-list" id="suggestList" hidden></ul>
+            </div>
             <select name="location" aria-label="Location">
                 <option value="">All locations</option>
                 <?php foreach ($locations as $loc): ?>

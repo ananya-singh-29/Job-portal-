@@ -72,6 +72,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash_set('success', $stmt->rowCount()
                 ? 'Company of ' . $target['name'] . ' marked as ' . $status . '.'
                 : 'This user has no company to update.');
+
+            if ($stmt->rowCount()) {
+                // Tell the employer the verdict (approval = their listings go live)
+                notify($pdo, $targetId, 'status',
+                    $status === 'approved'
+                        ? 'Your company has been approved - your listings can now go live!'
+                        : 'Your company was rejected. Contact the admin for details.',
+                    'employer/index.php');
+            }
         }
     } else {
         flash_set('error', 'Unknown action.');

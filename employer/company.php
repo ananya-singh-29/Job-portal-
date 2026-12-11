@@ -67,6 +67,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':web'  => $old['website'],      ':desc'=> $old['description'],
             ]);
             flash_set('success', 'Company profile created! The admin will review it shortly.');
+
+            // Ring every admin's bell: a new employer is waiting
+            notify($pdo, admin_ids($pdo), 'approval',
+                'New company "' . $old['company_name'] . '" is waiting for approval.',
+                'admin/users.php?role=employer');
         }
         redirect('employer/index.php');
     }

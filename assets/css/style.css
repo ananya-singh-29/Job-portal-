@@ -29,6 +29,34 @@
     --container: 1120px;       /* max page width       */
 }
 
+/* ---------------- Dark mode ----------------
+   Only COLOUR VARIABLES change here - every component already reads them,
+   so the whole site re-skins from one block. Toggled by the navbar button. */
+[data-theme="dark"] {
+    --text:      #e5e7eb;      /* body text on dark             */
+    --text-soft: #9ca3af;      /* secondary text (still contrast)*/
+    --bg:        #0b1220;      /* page background               */
+    --surface:   #111827;      /* cards / panels                */
+    --border:    #1f2937;      /* hairlines                     */
+
+    --primary-soft: #172554;   /* light-blue tints -> deep blue */
+    --warning-soft: #3b2f0b;
+    --success-soft: #062f1a;
+    --danger-soft:  #3f1113;
+
+    --primary-dark: #93c5fd;   /* links / dark-blue text        */
+    --warning:      #fbbf24;
+    --success:      #4ade80;
+    --danger:       #f87171;
+}
+/* Components that used a hard-coded light colour */
+[data-theme="dark"] a:not(.btn) { color: var(--primary-dark); }
+[data-theme="dark"] table.data tr:hover td { background: #172033; }
+[data-theme="dark"] .site-footer { background: #020617; }
+[data-theme="dark"] .alert-success { border-color: #14532d; }
+[data-theme="dark"] .alert-error   { border-color: #7f1d1d; }
+[data-theme="dark"] .alert-info    { border-color: #1e40af; }
+
 /* ---------------- Reset & base ---------------- */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -467,6 +495,71 @@ table.data tr:hover td { background: #fafbff; }
 .footer-links a { color: #cbd5e1; }
 .footer-links a:hover { color: #fff; }
 .footer-bottom { border-top: 1px solid #1e293b; padding: 16px 0; font-size: .85rem; color: #94a3b8; }
+
+/* ---------------- Notification bell ---------------- */
+.bell-wrap { position: relative; }
+.bell-btn {
+    position: relative; line-height: 1; font-size: 1.05rem;
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; cursor: pointer;
+}
+.bell-btn:hover { background: var(--primary-soft); }
+.bell-badge {
+    position: absolute; top: -7px; right: -7px;
+    min-width: 18px; height: 18px; padding: 0 4px;
+    display: grid; place-items: center;
+    background: var(--danger); color: #fff;
+    border: 2px solid var(--surface); border-radius: 999px;
+    font-size: .67rem; font-weight: 700;
+}
+.bell-menu {
+    position: absolute; right: 0; top: calc(100% + 10px);
+    width: min(340px, 84vw); z-index: 60;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.bell-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border);
+}
+.bell-mark {
+    background: none; border: none; cursor: pointer;
+    color: var(--primary); font-size: .78rem; font-weight: 700; padding: 0;
+}
+.bell-item {
+    display: block; padding: 11px 14px; color: var(--text);
+    border-bottom: 1px solid var(--border);
+}
+.bell-item:last-child { border-bottom: none; }
+.bell-item:hover { background: var(--primary-soft); text-decoration: none; }
+.bell-item .bell-msg { display: block; font-size: .86rem; line-height: 1.4; }
+.bell-item small { color: var(--text-soft); font-size: .75rem; }
+.bell-item.unread { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+.bell-item.unread .bell-msg { font-weight: 700; }
+.bell-empty { padding: 18px; margin: 0; text-align: center; color: var(--text-soft); font-size: .88rem; }
+
+/* ---------------- Light / dark toggle button ---------------- */
+.theme-btn {
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 1rem; line-height: 1; cursor: pointer;
+}
+.theme-btn:hover { background: var(--primary-soft); }
+
+/* ---------------- Live search suggestions ---------------- */
+.suggest-wrap { position: relative; }
+.suggest-list {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40;
+    margin: 0; padding: 4px; list-style: none; text-align: left;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: var(--shadow-lg);
+    max-height: 320px; overflow-y: auto;
+}
+.suggest-item { padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+.suggest-item strong { display: block; color: var(--text); font-size: .9rem; }
+.suggest-item small { color: var(--text-soft); font-size: .78rem; }
+.suggest-item:hover, .suggest-item.active { background: var(--primary-soft); }
+.suggest-item.active strong, .suggest-item:hover strong { color: var(--primary-dark); }
+.suggest-empty { padding: 10px 12px; color: var(--text-soft); font-size: .86rem; }
 
 /* ---------------- Responsive ---------------- */
 @media (max-width: 900px) {

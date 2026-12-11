@@ -46,6 +46,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         flash_set('error', 'Invalid status.');
     } else {
         // Ownership: application -> my job -> my company (checked in ONE query)
+        // The same row gives us the student + title so we can alert them below.
         $stmt = $pdo->prepare(
             'UPDATE applications a
                JOIN jobs j ON j.id = a.job_id
@@ -53,9 +54,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
              WHERE a.id = :aid AND j.company_id = :cid'
         );
         $stmt->execute([':status' => $status, ':aid' => $appId, ':cid' => $cid]);
-        flash_set('success', $stmt->rowCount()
-            ? 'Applicant marked as ' . $status . '.'
-            : 'Application not found.');
+
+        if ($stmt->rowCount()) {
+            // Fetch who this application belongs to (still ownership-checked)
+            $info = $pdo->prepare(
+                'SELECT a.student_id, j.title
+                   FROM applications a JOIN jobs j ON j.id = a.job_id
+                  WHERE a.id = :aid AND j.company_id = :cid'
+            );
+            $info->execute([':aid' => $appId, ':cid' => $cid]);
+            if ($row = $info->fetch()) {
+                notify($pdo, (int) $row['student_id'], 'status',
+                    'Your application for "' . $row['title'] . '" is now ' . $status . '.',
+                    'student/index.php');
+            }
+            flash_set('success', 'Applicant marked as ' . $status . '.');
+        } else {
+            flash_set('error', 'Application not found.');
+        }
     }
     redirect('employer/applicants.php?job_id=' . $jobId);
 }

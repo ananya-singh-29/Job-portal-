@@ -20,7 +20,8 @@ if (!isset($pageTitle)) {
         }
     </script>
     <title><?= e($pageTitle) ?> | JobPortal</title>
-    <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
+    <?php // ?v=<file mtime> = cache busting: a changed file always reloads ?>
+    <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>?v=<?= (int) @filemtime(__DIR__ . '/../assets/css/style.css') ?>">
 </head>
 <body>
 <script>

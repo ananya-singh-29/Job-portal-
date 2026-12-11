@@ -29,6 +29,7 @@
     </div>
 </footer>
 
-<script src="<?= e(url('assets/js/main.js')) ?>"></script>
+<!-- Cache busting: forces the browser to pick up JS changes immediately -->
+<script src="<?= e(url('assets/js/main.js')) ?>?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/main.js') ?>"></script>
 </body>
 </html>

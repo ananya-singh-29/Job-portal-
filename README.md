@@ -174,3 +174,7 @@ Job-portal-/
 | Site on port 80 vs 8888 | Check MAMP → Preferences → Ports; adjust the URL accordingly |
 | Resume will not upload | Must be a real PDF ≤ 2 MB (a `.txt` renamed to `.pdf` is rejected on purpose) |
 | "Invalid or missing CSRF token" | Refresh the page (the token belongs to your session) and submit again |
+
+
+
+trying to change my logo
